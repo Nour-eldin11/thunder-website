@@ -11,7 +11,7 @@
    const d=dock.getBoundingClientRect(),h=hero.getBoundingClientRect(),mobile=innerWidth<=560;
    const begin=scrollY+h.top,end=scrollY+d.top-innerHeight*.43;
    const p=clamp((scrollY-begin)/Math.max(1,end-begin)),e=smooth(p);
-   const sw=mobile?235:410,sh=mobile?147:256,sx=innerWidth*(mobile?.05:.07),sy=innerHeight*(mobile?.17:.28);
+   const sw=mobile?250:470,sh=mobile?156:294,sx=innerWidth*(mobile?.05:.07),sy=innerHeight*(mobile?.17:.28);
    target={x:sx+(d.left-sx)*e,y:sy+(d.top-sy)*e,w:sw+(d.width-sw)*e,h:sh+(d.height-sh)*e,p,visible:d.bottom>=0&&h.top<=innerHeight};
    if(!current)current={...target};
    if(!raf)raf=requestAnimationFrame(tick);
@@ -27,13 +27,13 @@
    actor.style.visibility=target.visible?'visible':'hidden';
    actor.style.setProperty('--travel',current.p);actor.style.setProperty('--turn',(-16+Math.sin(current.p*Math.PI)*42*(1-current.p))+'deg');actor.style.setProperty('--tilt',(6*Math.sin(current.p*Math.PI))+'deg');
    actor.style.setProperty('--layer-depth',(.85-.55*smooth(current.p))+'px');
-   if(spriteReady&&sprite){const frame=reduced.matches?35:Math.round(clamp(current.p)*35);sprite.style.backgroundPosition=(frame%6)*20+'% '+Math.floor(frame/6)*20+'%';}if(scene&&target.visible&&!spriteReady)scene.render(current.p,current.w,current.h,reduced.matches);
-   const moving=['x','y','w','h','p'].some(n=>Math.abs(target[n]-current[n])>.012);
+   if(spriteReady&&sprite){const frame=reduced.matches?0:Math.round(clamp(current.p)*71);sprite.style.backgroundPosition=(frame%8)*(100/7)+'% '+Math.floor(frame/8)*12.5+'%';}if(scene&&target.visible&&!spriteReady)scene.render(current.p,current.w,current.h,reduced.matches);
+   const moving=['x','y','w','h','p'].some(n=>Math.abs(target[n]-current[n])>(n==='p'?.0005:.012));
    if(moving)raf=requestAnimationFrame(tick);else lastTime=0;
  }
  addEventListener('scroll',measure,{passive:true});addEventListener('resize',measure,{passive:true});
  reduced.addEventListener?.('change',measure);measure();
- if(sprite){const strip=new Image();strip.onload=()=>{spriteReady=true;actor.classList.add('blender-ready');measure()};strip.onerror=()=>{spriteReady=false;actor.classList.remove('blender-ready');measure()};strip.src='images/thunder-blender-sprite.webp';}
+ if(sprite){const strip=new Image();strip.onload=()=>{spriteReady=true;actor.classList.add('blender-ready');measure()};strip.onerror=()=>{spriteReady=false;actor.classList.remove('blender-ready');measure()};strip.src='images/thunder-360-sprite.webp';}
 
  // If WebGL isn't available, the original layered cutout remains visible.
  const canvas=document.createElement('canvas');canvas.className='thunder-webgl';canvas.setAttribute('aria-hidden','true');motion.appendChild(canvas);
