@@ -13,7 +13,9 @@
     toggle.setAttribute('aria-label', 'فتح القائمة');
   }));
   document.querySelector('#year').textContent = new Date().getFullYear();
-  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window) || !window.matchMedia) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches) return;
   const items = [...document.querySelectorAll('.reveal')];
   const observer = new IntersectionObserver((entries, instance) => entries.forEach(entry => {
     if (!entry.isIntersecting) return;
@@ -21,4 +23,9 @@
     instance.unobserve(entry.target);
   }), {threshold: .08});
   items.forEach(item => { item.classList.add('is-hidden'); observer.observe(item); });
+  motion.addEventListener?.('change', event => {
+    if (!event.matches) return;
+    items.forEach(item => item.classList.remove('is-hidden'));
+    observer.disconnect();
+  });
 })();
