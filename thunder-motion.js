@@ -4,14 +4,14 @@
  const hero=document.querySelector('#home'),dock=document.querySelector('#thunder-dock'),actor=document.querySelector('#thunder-actor'),motion=actor?.querySelector('.thunder-logo-motion');
  if(!hero||!dock||!actor||!motion)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let target=null,current=null,raf=0,lastTime=0,scene=null;
+ let target=null,current=null,raf=0,lastTime=0,scene=null,spriteReady=false;const sprite=actor.querySelector('.thunder-blender-frames');
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>x*x*(3-2*x);
  function measure(){
    const d=dock.getBoundingClientRect(),h=hero.getBoundingClientRect(),mobile=innerWidth<=560;
    const begin=scrollY+h.top,end=scrollY+d.top-innerHeight*.43;
    const p=clamp((scrollY-begin)/Math.max(1,end-begin)),e=smooth(p);
-   const sw=mobile?190:300,sh=mobile?119:188,sx=innerWidth*(mobile?.08:.10),sy=innerHeight*(mobile?.20:.32);
+   const sw=mobile?235:410,sh=mobile?147:256,sx=innerWidth*(mobile?.05:.07),sy=innerHeight*(mobile?.17:.28);
    target={x:sx+(d.left-sx)*e,y:sy+(d.top-sy)*e,w:sw+(d.width-sw)*e,h:sh+(d.height-sh)*e,p,visible:d.bottom>=0&&h.top<=innerHeight};
    if(!current)current={...target};
    if(!raf)raf=requestAnimationFrame(tick);
@@ -27,12 +27,13 @@
    actor.style.visibility=target.visible?'visible':'hidden';
    actor.style.setProperty('--travel',current.p);actor.style.setProperty('--turn',(-16+Math.sin(current.p*Math.PI)*42*(1-current.p))+'deg');actor.style.setProperty('--tilt',(6*Math.sin(current.p*Math.PI))+'deg');
    actor.style.setProperty('--layer-depth',(.85-.55*smooth(current.p))+'px');
-   if(scene&&target.visible)scene.render(current.p,current.w,current.h,reduced.matches);
+   if(spriteReady&&sprite){const frame=reduced.matches?35:Math.round(clamp(current.p)*35);sprite.style.backgroundPosition=(frame%6)*20+'% '+Math.floor(frame/6)*20+'%';}if(scene&&target.visible&&!spriteReady)scene.render(current.p,current.w,current.h,reduced.matches);
    const moving=['x','y','w','h','p'].some(n=>Math.abs(target[n]-current[n])>.012);
    if(moving)raf=requestAnimationFrame(tick);else lastTime=0;
  }
  addEventListener('scroll',measure,{passive:true});addEventListener('resize',measure,{passive:true});
  reduced.addEventListener?.('change',measure);measure();
+ if(sprite){const strip=new Image();strip.onload=()=>{spriteReady=true;actor.classList.add('blender-ready');measure()};strip.onerror=()=>{spriteReady=false;actor.classList.remove('blender-ready');measure()};strip.src='images/thunder-blender-sprite.webp';}
 
  // If WebGL isn't available, the original layered cutout remains visible.
  const canvas=document.createElement('canvas');canvas.className='thunder-webgl';canvas.setAttribute('aria-hidden','true');motion.appendChild(canvas);
@@ -55,6 +56,7 @@
  function compile(type,source){let sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
  let program;try{program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vs));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));}catch(error){console.warn('3D fallback',error);return}
  let image=new Image();image.onload=()=>{
+  if(spriteReady)return;
   try{
    const sample=document.createElement('canvas');sample.width=160;sample.height=100;const c=sample.getContext('2d',{willReadFrequently:true});c.drawImage(image,0,0,160,100);const alpha=c.getImageData(0,0,160,100).data;
    const solid=(x,y)=>x>=0&&x<160&&y>=0&&y<100&&alpha[(y*160+x)*4+3]>120;
