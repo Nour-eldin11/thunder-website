@@ -8,10 +8,14 @@
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>x*x*(3-2*x);
  function measure(){
-   const d=dock.getBoundingClientRect(),h=hero.getBoundingClientRect(),mobile=innerWidth<=560;
-   const begin=scrollY+h.top,end=scrollY+d.top-innerHeight*.43;
+   const d=dock.getBoundingClientRect(),h=hero.getBoundingClientRect(),mobile=innerWidth<=850;
+   // On narrow screens, give the hero copy its own space and let the logo
+   // travel to the heading only as that heading enters the viewport.
+   const begin=scrollY+h.top+(mobile?Math.max(0,h.height-innerHeight*.50):0);
+   const end=scrollY+d.top-innerHeight*.43;
    const p=clamp((scrollY-begin)/Math.max(1,end-begin)),e=smooth(p);
-   const sw=mobile?190:300,sh=mobile?119:188,sx=innerWidth*(mobile?.08:.10),sy=innerHeight*(mobile?.20:.32);
+   const sw=mobile?Math.min(innerWidth*.56,220):300,sh=mobile?sw*188/300:188;
+   const sx=mobile?(innerWidth-sw)/2:innerWidth*.10,sy=mobile?h.top+38:innerHeight*.32;
    target={x:sx+(d.left-sx)*e,y:sy+(d.top-sy)*e,w:sw+(d.width-sw)*e,h:sh+(d.height-sh)*e,p,visible:d.bottom>=0&&h.top<=innerHeight};
    if(!current)current={...target};
    if(!raf)raf=requestAnimationFrame(tick);
