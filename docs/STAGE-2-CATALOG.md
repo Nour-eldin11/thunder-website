@@ -13,7 +13,10 @@ The existing THUNDER hero, category cards, story, footer and perfumes page are u
 - Supabase SQL test: confirmed owner authorization and anon catalog RLS reads PASS.
 - JS syntax check and mock DOM/API test PASS (pagination, filtering, search, detail variant prices and stock, text injection prevention, retry, publishable-key header).
 - Existing hero/header/story/footer unchanged at source level except added stylesheet and scripts.
-- Real browser and live REST integration tests NOT yet completed. Environment lacks a usable Chromium binary.
+- Real Chrome browser + live Supabase REST integration PASS on isolated HTML preview with 5 temporary products and 7 variants: catalog count, actual categories, search, variant selection (100→180 EGP), out-of-stock selection, and empty state.
+- Responsive Chrome viewport test PASS at 1536px desktop and 390px mobile: 2-column mobile grid, visible mobile menu, no horizontal overflow, detail dialog within screen.
+- Temporary fixtures deleted after tests; verified 0 products, 0 variants, 4 categories and 0 orders. Preview host was a temporary read-only HTML preview of the development commit; not a production deployment.
+- Pagination/retry tested with simulated data in the mock tests, not hundreds of live records. Production hosting and physical device tests remain for Stage 8.
 - Disable public email signups in Supabase Authentication settings before launch; enforce MFA in Stage 3.
 
 ## Next
