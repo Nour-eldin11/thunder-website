@@ -4,7 +4,7 @@ Scope: THUNDER only. Leave /perfumes untouched. EGP, guest COD, zone-based shipp
 
 ## Apply to a new project
 1. In https://supabase.com/dashboard create `thunder-store` in your organization, Free for development. Choose a nearby available region. Keep the database password private.
-2. In SQL Editor, run the complete migration `supabase/migrations/20261221000100_stage1.sql` once, on a blank project. It is transactional. If using CLI instead, apply the migration using the CLI; do not apply it both ways.
+2. In SQL Editor, run the complete migration both files in `supabase/migrations/` in timestamp order, once, on a blank project. It is transactional. If using CLI instead, apply the migration using the CLI; do not apply it both ways.
 3. Run the complete `supabase/tests/stage1_smoke.sql` in SQL Editor as the postgres role. It inserts fictitious records inside a transaction and rolls them back. Expected last result: PASS. If anything fails, stop; investigate the error before proceeding. An unsuccessful run is not a pass.
 4. In Authentication settings disable public email signups (guest customers will not need accounts). In Authentication > Users create the owner account privately, confirming the email if appropriate. Copy its user UUID, not its password.
 5. In SQL Editor, run the following with the verified owner UUID replacing the placeholder:
@@ -24,4 +24,4 @@ Scope: THUNDER only. Leave /perfumes untouched. EGP, guest COD, zone-based shipp
 - Future checkout Edge Function + restricted DB RPC: validate current price, active zone and variant, lock inventory, idempotency, atomic order/items/stock/history transaction, abuse controls.
 
 ## Verification status
-The migration and rollback smoke tests are prepared for a new Supabase project; run them against the actual project before calling Stage 1 complete. No database credentials are included. Do not merge into the current production branch before review.
+On the thunder-store development project both migrations were applied and the rollback smoke tests returned PASS twice. Security Advisor had no findings; two missing foreign-key indexes and five overlapping read policies were resolved. Only new, unused-index informational notices remain. Auth owner provisioning and disabling public signups are still pending. Do not rerun the applied migrations manually. No database credentials are included. Do not merge into the current production branch before review.

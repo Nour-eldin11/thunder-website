@@ -1,0 +1,14 @@
+begin;
+create index inventory_movements_actor on public.inventory_movements(actor_id);
+create index order_status_history_actor on public.order_status_history(actor_id);
+alter policy categories_public_read on public.categories to anon;
+alter policy categories_admin_read on public.categories using (is_active or (select private.is_admin()));
+alter policy products_public_read on public.products to anon;
+alter policy products_admin_read on public.products using ((select private.is_admin()) or (is_active and exists(select 1 from public.categories c where c.id=category_id and c.is_active)));
+alter policy variants_public_read on public.product_variants to anon;
+alter policy product_variants_admin_read on public.product_variants using ((select private.is_admin()) or (is_active and exists(select 1 from public.products p join public.categories c on c.id=p.category_id where p.id=product_id and p.is_active and c.is_active)));
+alter policy images_public_read on public.product_images to anon;
+alter policy product_images_admin_read on public.product_images using ((select private.is_admin()) or exists(select 1 from public.products p join public.categories c on c.id=p.category_id where p.id=product_id and p.is_active and c.is_active));
+alter policy zones_public_read on public.shipping_zones to anon;
+alter policy shipping_zones_admin_read on public.shipping_zones using (is_active or (select private.is_admin()));
+commit;
