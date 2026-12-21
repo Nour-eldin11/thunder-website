@@ -11,7 +11,7 @@
  const currency=n=>new Intl.NumberFormat('ar-EG',{style:'currency',currency:'EGP'}).format(Number(n)||0);
  function authPanel(panel){hidden('dashboard',true);hidden('auth-shell',false);for(const p of panels)hidden(p,p!==panel);}
  function clearMfa(){factorId=null;mfaFactors=[];verifyInProgress=false;$('mfa-qr').removeAttribute('src');msg('mfa-secret');$('otp').value='';hidden('qr-panel',true);hidden('enroll-button',true);hidden('factor-wrap',true);hidden('mfa-form',true);msg('mfa-error');}
- function clearDashboard(){window.ThunderShippingAdmin?.close();window.ThunderCSVAdmin?.close();window.ThunderCatalogAdmin?.close();verified=false;sessionUser=null;role=null;for(const id of ['metric-orders','metric-products','metric-pending','metric-sales'])msg(id,'—');$('status-chart').replaceChildren();$('recent-orders').replaceChildren();for(const id of ['account-email','settings-email','settings-role','role-badge','dashboard-message'])msg(id);}
+ function clearDashboard(){window.ThunderOrdersAdmin?.close();window.ThunderShippingAdmin?.close();window.ThunderCSVAdmin?.close();window.ThunderCatalogAdmin?.close();verified=false;sessionUser=null;role=null;for(const id of ['metric-orders','metric-products','metric-pending','metric-sales'])msg(id,'—');$('status-chart').replaceChildren();$('recent-orders').replaceChildren();for(const id of ['account-email','settings-email','settings-role','role-badge','dashboard-message'])msg(id);}
  function loginPanel(error=''){clearDashboard();clearMfa();$('password').value='';authPanel('login-panel');msg('login-error',error);}
  async function signOut(error=''){
   ++run;clearDashboard();clearMfa();try{await sb?.auth.signOut({scope:'local'});}catch{}finally{try{sessionStorage.removeItem('thunder-admin-session-v1');}catch{}loginPanel(error);}
@@ -47,7 +47,7 @@
  }
  async function showDashboard(current){
   if(current!==run||!sessionUser||!role)return;verified=true;hidden('auth-shell',true);hidden('dashboard',false);
-  const name=role==='owner'?'المالك':'مدير';msg('role-badge',name);msg('account-email',sessionUser.email||'');msg('settings-email',sessionUser.email||'');msg('settings-role',name);view('overview');await metrics();
+  const name=role==='owner'?'المالك':'مدير';msg('role-badge',name);msg('account-email',sessionUser.email||'');msg('settings-email',sessionUser.email||'');msg('settings-role',name);view('overview');
  }
  async function metrics(){
   if(!verified)return;const current=run;button('refresh',true);msg('dashboard-message');
@@ -68,12 +68,14 @@
   hidden('overview',id!=='overview');hidden('settings',id!=='settings');const catalog=['products','inventory'].includes(id)&&!!window.ThunderCatalogAdmin;
   const csv=id==='import'&&!!window.ThunderCSVAdmin;
   const shipping=id==='shipping'&&!!window.ThunderShippingAdmin;
-  hidden('shipping-view',!shipping);hidden('csv-view',!csv);hidden('catalog-view',!catalog);hidden('next-stage',shipping||catalog||csv||!modules[id]);
+  const orders=id==='orders'&&!!window.ThunderOrdersAdmin;
+  hidden('orders-view',!orders);hidden('shipping-view',!shipping);hidden('csv-view',!csv);hidden('catalog-view',!catalog);hidden('next-stage',orders||shipping||catalog||csv||!modules[id]);
+  if(orders)window.ThunderOrdersAdmin.open();else window.ThunderOrdersAdmin?.close();
   if(shipping)window.ThunderShippingAdmin.open();else window.ThunderShippingAdmin?.close();
   if(csv)window.ThunderCSVAdmin.open();else window.ThunderCSVAdmin?.close();
   if(catalog)window.ThunderCatalogAdmin.open(id);else window.ThunderCatalogAdmin?.close();
   const title=id==='overview'?'نظرة عامة':id==='settings'?'الإعدادات والأمان':modules[id]?.[0];msg('view-title',title||'نظرة عامة');
-  if(modules[id]){msg('module-title',modules[id][0]);msg('module-description',modules[id][1]);}
+  if(modules[id]){msg('module-title',modules[id][0]);msg('module-description',modules[id][1]);}if(id==='overview')metrics();
   $('sidebar').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');
  }
  $('login-form').addEventListener('submit',async e=>{
