@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),C=require('../js/cart-core.js');
+const a='00000000-0000-4000-8000-000000000001',b='00000000-0000-4000-8000-000000000002';
+const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};
+const cart=C.create(storage);assert.equal(cart.set(a,2,5),'ok');assert.equal(cart.set(a,5,5),'ok');assert.equal(cart.set(a,6,5),'stock');assert.equal(cart.set(b,1,0),'stock');assert.equal(cart.set(b,1,1),'ok');assert.equal(C.create(storage).quantity(a),5);assert.equal(cart.set(a,2),'ok');assert.equal(cart.set(b,0),'ok');assert.equal(cart.list().length,1);
+assert.deepEqual(JSON.parse(mem.get(C.KEY)),[{variant_id:a,quantity:2}]);assert.equal(C.cents('12.34'),1234);assert.equal(C.cents(0.1),10);assert.equal(C.cents(0.2),20);assert.equal(C.cents('12.345'),null);
+const p={id:a,is_active:true,price:'100.25',stock_quantity:5,label:'250g',products:{name:'Honey',image_url:null,is_active:true}};
+let map=new Map([[a,C.row(p)]]);assert.equal(C.summarize(cart.list(),map).total,20050);map.set(a,C.row({...p,price:'101.10'}));assert.equal(C.summarize(cart.list(),map).total,20220);map.set(a,C.row({...p,stock_quantity:1}));assert.equal(C.summarize(cart.list(),map).total,null);assert.equal(C.summarize(cart.list(),new Map()).rows[0].issue,'missing');assert.equal(C.row({...p,products:{...p.products,is_active:false}}),null);
+mem.set(C.KEY,JSON.stringify([{variant_id:a,quantity:2,price:1},{variant_id:a,quantity:3},{variant_id:'injection',quantity:1},{variant_id:b,quantity:1000}]));assert.deepEqual(C.create(storage).list(),[{variant_id:a,quantity:5}]);const offline=C.create(null);assert.equal(offline.set(a,1,2),'ok');assert.equal(offline.persistent(),false);assert.equal(offline.quantity(a),1);
+console.log('PASS: cart quantities, stock caps, persistence, tampered storage, decimal totals, fresh prices and unavailable variants');
