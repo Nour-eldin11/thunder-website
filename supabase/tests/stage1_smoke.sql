@@ -45,7 +45,7 @@ do $$ begin
 end $$;
 reset role;
 select set_config('request.jwt.claim.sub','b8465af0-78bd-4af7-aabc-229852afcc02',true);
-select set_config('request.jwt.claims','{"sub":"b8465af0-78bd-4af7-aabc-229852afcc02","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b8465af0-78bd-4af7-aabc-229852afcc02","role":"authenticated","aal":"aal2"}',true);
 set local role authenticated;
 do $$ begin
   if private.is_admin() then raise exception 'Non-admin escalated'; end if;
@@ -58,7 +58,7 @@ do $$ begin
 end $$;
 reset role;
 select set_config('request.jwt.claim.sub','b8465af0-78bd-4af7-aabc-229852afcc01',true);
-select set_config('request.jwt.claims','{"sub":"b8465af0-78bd-4af7-aabc-229852afcc01","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b8465af0-78bd-4af7-aabc-229852afcc01","role":"authenticated","aal":"aal2"}',true);
 set local role authenticated;
 do $$ begin
   if not private.is_admin() then raise exception 'Admin role not recognized'; end if;
