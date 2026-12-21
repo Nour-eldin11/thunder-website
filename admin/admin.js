@@ -11,7 +11,7 @@
  const currency=n=>new Intl.NumberFormat('ar-EG',{style:'currency',currency:'EGP'}).format(Number(n)||0);
  function authPanel(panel){hidden('dashboard',true);hidden('auth-shell',false);for(const p of panels)hidden(p,p!==panel);}
  function clearMfa(){factorId=null;mfaFactors=[];verifyInProgress=false;$('mfa-qr').removeAttribute('src');msg('mfa-secret');$('otp').value='';hidden('qr-panel',true);hidden('enroll-button',true);hidden('factor-wrap',true);hidden('mfa-form',true);msg('mfa-error');}
- function clearDashboard(){window.ThunderCSVAdmin?.close();window.ThunderCatalogAdmin?.close();verified=false;sessionUser=null;role=null;for(const id of ['metric-orders','metric-products','metric-pending','metric-sales'])msg(id,'—');$('status-chart').replaceChildren();$('recent-orders').replaceChildren();for(const id of ['account-email','settings-email','settings-role','role-badge','dashboard-message'])msg(id);}
+ function clearDashboard(){window.ThunderShippingAdmin?.close();window.ThunderCSVAdmin?.close();window.ThunderCatalogAdmin?.close();verified=false;sessionUser=null;role=null;for(const id of ['metric-orders','metric-products','metric-pending','metric-sales'])msg(id,'—');$('status-chart').replaceChildren();$('recent-orders').replaceChildren();for(const id of ['account-email','settings-email','settings-role','role-badge','dashboard-message'])msg(id);}
  function loginPanel(error=''){clearDashboard();clearMfa();$('password').value='';authPanel('login-panel');msg('login-error',error);}
  async function signOut(error=''){
   ++run;clearDashboard();clearMfa();try{await sb?.auth.signOut({scope:'local'});}catch{}finally{try{sessionStorage.removeItem('thunder-admin-session-v1');}catch{}loginPanel(error);}
@@ -62,12 +62,14 @@
   }catch{if(current===run){for(const id of ['metric-orders','metric-products','metric-pending','metric-sales'])msg(id,'—');$('status-chart').replaceChildren();$('recent-orders').replaceChildren();msg('dashboard-message','تعذر تحميل الإحصائيات. تحقق من الاتصال ثم اضغط تحديث.');}}
   finally{if(current===run)button('refresh',false);}
  }
- const modules={products:['المنتجات والتصنيفات','إضافة المنتجات والأحجام والتصنيفات وتعديلها ستكون متاحة في المرحلة الرابعة.'],inventory:['المخزون','إدارة الكميات وسجل المخزون ستكون متاحة في المرحلة الرابعة.'],orders:['الطلبات','إدارة الطلبات وتحديث حالتها ستكون متاحة بعد تنفيذ إتمام الشراء.'],import:['الاستيراد والتصدير','رفع ملفات CSV ومراجعتها وتصدير المنتجات ستكون متاحة في المرحلة 4B.']};
+ const modules={shipping:['مناطق الشحن','إدارة مناطق التوصيل والرسوم.'],products:['المنتجات والتصنيفات','إضافة المنتجات والأحجام والتصنيفات وتعديلها ستكون متاحة في المرحلة الرابعة.'],inventory:['المخزون','إدارة الكميات وسجل المخزون ستكون متاحة في المرحلة الرابعة.'],orders:['الطلبات','إدارة الطلبات وتحديث حالتها ستكون متاحة بعد تنفيذ إتمام الشراء.'],import:['الاستيراد والتصدير','رفع ملفات CSV ومراجعتها وتصدير المنتجات ستكون متاحة في المرحلة 4B.']};
  function view(id){
   if(!verified)return;for(const e of document.querySelectorAll('[data-view]')){const active=e.dataset.view===id;e.classList.toggle('active',active);if(active)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');}
   hidden('overview',id!=='overview');hidden('settings',id!=='settings');const catalog=['products','inventory'].includes(id)&&!!window.ThunderCatalogAdmin;
   const csv=id==='import'&&!!window.ThunderCSVAdmin;
-  hidden('csv-view',!csv);hidden('catalog-view',!catalog);hidden('next-stage',catalog||csv||!modules[id]);
+  const shipping=id==='shipping'&&!!window.ThunderShippingAdmin;
+  hidden('shipping-view',!shipping);hidden('csv-view',!csv);hidden('catalog-view',!catalog);hidden('next-stage',shipping||catalog||csv||!modules[id]);
+  if(shipping)window.ThunderShippingAdmin.open();else window.ThunderShippingAdmin?.close();
   if(csv)window.ThunderCSVAdmin.open();else window.ThunderCSVAdmin?.close();
   if(catalog)window.ThunderCatalogAdmin.open(id);else window.ThunderCatalogAdmin?.close();
   const title=id==='overview'?'نظرة عامة':id==='settings'?'الإعدادات والأمان':modules[id]?.[0];msg('view-title',title||'نظرة عامة');

@@ -1,0 +1,13 @@
+# Stage 6 — Cash on delivery
+Branch feature/stage-6-checkout stacks on Stage 5. Production main remains untouched.
+
+- Guest checkout in the main storefront: Egyptian mobile (01x, +20, 0020, Arabic digits accepted), name, delivery address, active shipping zone, refreshed item and shipping quote, order confirmation number and amount payable on delivery.
+- Admin MFA-protected shipping zone editor: add/edit/disable, governorate/optional area, fee including free delivery. No invented prices or zones were inserted.
+- Server private checkout function + public invoker RPC: validates all input, normalizes phone, checks exact expected unit and shipping prices, authoritative active catalog, unique variants and stock under row locks, computes totals, inserts order/item snapshots and status history, deducts stock and logs movements in one transaction. Existing direct order writes remain blocked. An exact retry with the same random key returns only receipt totals/number, not customer PII.
+- Session storage retains only an order attempt key and salted request digest, not name/address/phone. A lost response can be retried using the same request; changing an unresolved request is blocked. Closing the browser session loses this retry state. On success only purchased quantities are removed from local cart.
+- Basic temporary rate limits: 3 successful orders per normalized phone in 15 minutes; global 30/minute. A public guest RPC is inherently callable without browser UI; these limits are not full bot defense.
+- IMPORTANT: private.checkout_control.enabled remains false. Real order acceptance is deliberately disabled until Stage 8 acceptance testing, real shipping fees/products, and server-validated abuse prevention (e.g. CAPTCHA via trusted Edge Function/gateway with direct guest RPC restricted). Do not open the gate merely by changing frontend JS. Stage 7 adds verified admin order management/cancel stock return. Private control has RLS enabled with no client policies intentionally.
+
+## Validation
+Database rollback tests stage6_checkout.sql and stage6_shipping.sql passed: disabled gate, malformed customer/order, price and shipping tampering, insufficient stock, duplicates, disabled zone/variant, snapshots, status history, stock deduction, idempotent retry, guest privacy, rate limit, shipping admin MFA/active zone visibility.
+`node tests/checkout-ui.test.cjs` passes mocked UI gate/retry/confirmation; cart and auth regression mocks passed. Real browser, live guest REST checkout, simultaneous independent requests and mobile need Stage 8 validation before opening. Supabase advisor warns leaked-password protection disabled; no-policy INFO is intentional for private gateway table.
