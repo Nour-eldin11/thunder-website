@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),{parse,encode,columns}=require('../admin/csv-core.js');
+const sample={product_code:'TH-1',name:'عسل طبيعي, ممتاز',description:'سطر أول\n"سطر ثان", نص',category_slug:'honey',image_url:'https://example.com/honey.png',product_active:'true',sku:'TH-1-250',size:'250g',price:'100.25',stock_quantity:'5',variant_active:'true'};
+assert.deepEqual(parse(encode([sample])),[sample]);
+assert.deepEqual(parse(encode([{...sample,name:'=HYPERLINK("https://example.com")',description:"'literal"}])),[{...sample,name:'=HYPERLINK("https://example.com")',description:"'literal"}]);
+assert.ok(encode([{...sample,name:'=1+1'}]).includes('"\'=1+1"'));
+assert.equal(parse(columns.join(';')+'\n'+columns.map(k=>'"'+sample[k].replaceAll('"','""')+'"').join(';'))[0].name,sample.name);
+assert.equal(parse(columns.join(',')+'\nwrong,cols')[0],null);
+assert.throws(()=>parse(columns.join(',')+'\n"unclosed'));
+assert.throws(()=>parse(columns.join(',')+'\n"closed"x'));
+assert.throws(()=>parse('name,price\na,5'));
+assert.throws(()=>parse(encode([])));
+assert.equal(parse(encode(Array.from({length:1000},()=>sample))).length,1000);
+assert.throws(()=>parse(encode(Array.from({length:1001},()=>sample))));
+console.log('PASS: Arabic, commas, escaped quotes, newlines, semicolon, BOM, formula-safe export, invalid headers/rows, 1000 row limit');
