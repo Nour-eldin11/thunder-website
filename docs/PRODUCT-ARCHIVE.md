@@ -1,0 +1,3 @@
+# Product deletion and restoration
+The Delete action asks for confirmation, archives the product, and removes it from the shop, regular product list, inventory list, CSV export, and product metrics. Archived products remain available in the Deleted products view. Restoration returns them hidden; editing can re-enable them. Product codes/SKUs, photos, variants, stock and audit/order history are retained; restore instead of reimporting the same code. No permanent deletion is performed.
+Tests: node tests/catalog-admin.test.cjs; node tests/csv-admin.test.cjs; supabase/tests/product_archive.sql (rollback).
