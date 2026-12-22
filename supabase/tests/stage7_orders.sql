@@ -6,11 +6,16 @@ insert into public.products(id,product_code,name,slug,category_id,is_active) val
 insert into public.product_variants(id,product_id,sku,label,price,stock_quantity) values('c7777777-0000-4000-8000-000000000005','c7777777-0000-4000-8000-000000000004','S7-V1','250g',100,30),('c7777777-0000-4000-8000-000000000006','c7777777-0000-4000-8000-000000000004','S7-V2','500g',180,30);
 insert into public.shipping_zones(id,code,governorate,fee,is_active) values('c7777777-0000-4000-8000-000000000007','S7-Z','Test',25,true);
 update private.checkout_control set enabled=true;
-set local role anon;
+set local role service_role;
 do $$ declare i integer; begin
  for i in 1..3 loop
   perform public.place_cod_order(('c7777777-0000-4000-8000-00000000001'||i)::uuid,'Test Customer','01000000000','Test address','c7777777-0000-4000-8000-000000000007',2500,'[{"variant_id":"c7777777-0000-4000-8000-000000000005","quantity":2,"unit_price_cents":10000},{"variant_id":"c7777777-0000-4000-8000-000000000006","quantity":1,"unit_price_cents":18000}]');
  end loop;
+
+end $$;
+reset role;
+set local role anon;
+do $$ begin
  begin perform public.admin_change_order_status(gen_random_uuid(),'new','confirmed');raise exception 'Guest mutation allowed';exception when insufficient_privilege then null;end;
 end $$;
 reset role;

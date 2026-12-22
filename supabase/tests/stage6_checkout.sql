@@ -6,11 +6,15 @@ insert into public.shipping_zones(id,code,governorate,area,fee,is_active) values
 set local role anon;
 do $$ begin
  if public.checkout_available() then raise exception 'Checkout should be closed';end if;
+end $$;
+reset role;
+set local role service_role;
+do $$ begin
  begin perform public.place_cod_order(gen_random_uuid(),'Test Customer','01000000000','Test address','c6666666-0000-4000-8000-000000000005',2500,'[{"variant_id":"c6666666-0000-4000-8000-000000000003","quantity":2,"unit_price_cents":10025}]');raise exception 'Closed checkout accepted';exception when sqlstate 'P6003' then null;end;
 end $$;
 reset role;
 update private.checkout_control set enabled=true;
-set local role anon;
+set local role service_role;
 do $$ declare
  items jsonb:='[{"variant_id":"c6666666-0000-4000-8000-000000000003","quantity":2,"unit_price_cents":10025}]';
  z uuid:='c6666666-0000-4000-8000-000000000005';k uuid:='c6666666-0000-4000-8000-000000000007';r jsonb;s jsonb;
@@ -27,9 +31,6 @@ begin
  s:=public.place_cod_order(k,'Test Customer','٠١٠٠٠٠٠٠٠٠٠','Test address',z,2500,items);
  if s is distinct from r then raise exception 'Replay changed';end if;
  begin perform public.place_cod_order(k,'Changed','01000000000','Test address',z,2500,items);raise exception 'Reused key accepted with another payload';exception when sqlstate 'P6002' then null;end;
- begin perform count(*) from public.orders;raise exception 'Anon order read allowed';exception when insufficient_privilege then null;end;
- begin update public.product_variants set stock_quantity=0 where id='c6666666-0000-4000-8000-000000000003';raise exception 'Anon direct stock allowed';exception when insufficient_privilege then null;end;
- if has_table_privilege('anon','public.orders','INSERT') then raise exception 'Direct order insert allowed';end if;
 end $$;
 reset role;
 do $$ declare oid uuid;begin
@@ -40,11 +41,20 @@ do $$ declare oid uuid;begin
  if (select sum(delta) from public.inventory_movements where order_id=oid)<>-2 then raise exception 'Stock log wrong';end if;
  if (select count(*) from public.order_status_history where order_id=oid and new_status='new')<>1 then raise exception 'Status log missing';end if;
 end $$;
-set local role anon;
+set local role service_role;
 do $$ declare items jsonb:='[{"variant_id":"c6666666-0000-4000-8000-000000000003","quantity":1,"unit_price_cents":10025}]';z uuid:='c6666666-0000-4000-8000-000000000005';begin
  perform public.place_cod_order(gen_random_uuid(),'Test Customer','01000000000','Test address',z,2500,items);
  perform public.place_cod_order(gen_random_uuid(),'Test Customer','01000000000','Test address',z,2500,items);
  begin perform public.place_cod_order(gen_random_uuid(),'Test Customer','01000000000','Test address',z,2500,items);raise exception 'Rate cap bypass';exception when sqlstate 'P6004' then null;end;
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+ begin perform count(*) from public.orders;raise exception 'Anon order read allowed';exception when insufficient_privilege then null;end;
+ begin update public.product_variants set stock_quantity=0 where id='c6666666-0000-4000-8000-000000000003';raise exception 'Anon direct stock allowed';exception when insufficient_privilege then null;end;
+ if has_table_privilege('anon','public.orders','INSERT') then raise exception 'Direct order insert allowed';end if;
+ if has_function_privilege('anon','public.place_cod_order(uuid,text,text,text,uuid,bigint,jsonb)','EXECUTE') or has_function_privilege('authenticated','public.place_cod_order(uuid,text,text,text,uuid,bigint,jsonb)','EXECUTE') then raise exception 'Direct checkout allowed'; end if;
+ begin perform public.place_cod_order(gen_random_uuid(),'Test Customer','01000000000','Test address','c6666666-0000-4000-8000-000000000005',2500,'[]');raise exception 'Guest bypass allowed';exception when insufficient_privilege then null;end;
 end $$;
 reset role;rollback;
 select 'PASS: COD gate, validation, correct totals, stock, snapshots, status, retry, privacy, rate limit' as result;
