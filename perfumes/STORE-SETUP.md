@@ -1,0 +1,3 @@
+# Elite House store
+
+Original perfume design retained. Storefront and admin share an explicit public-only configuration in `js/store-config.js`; left blank until the database choice is confirmed. No production checkout should be enabled before the configured project, RLS, catalog, shipping and anti-abuse protection are verified. Cart and admin session storage are isolated by brand. The CSV import limit remains 1000 variant rows per file; larger catalogs can be uploaded in separate batches. Backend schema and edge function are inherited from the Stage 8 branch, not automatically deployed to a new project.
