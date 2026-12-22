@@ -1,0 +1,2 @@
+[functions.thunder-checkout]
+verify_jwt = false

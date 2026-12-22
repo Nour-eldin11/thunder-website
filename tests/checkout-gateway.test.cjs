@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{stripTypeScriptTypes}=require('node:module');
+const env={},calls=[];let handler,verdict={success:true,hostname:'nour-eldin11.github.io',action:'thunder_checkout'};
+vm.runInNewContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../supabase/functions/thunder-checkout/index.ts'),'utf8')), {Deno:{env:{get:k=>env[k]},serve:f=>handler=f},fetch:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(url.includes('siteverify')?verdict:{order_number:'TH-MOCK',subtotal:100,shipping_cost:25,total:125,phone:'never returned'}));},URL,URLSearchParams,Request,Response,AbortSignal,TextDecoder,Uint8Array,Set});
+const origin='https://nour-eldin11.github.io',request=(method,data,host=origin)=>new Request('https://example.invalid',{method,headers:{origin:host},...(data?{body:JSON.stringify(data)}:{})});
+(async()=>{assert.equal((await handler(request('GET',null,'https://invalid.example'))).status,403);
+assert.equal((await (await handler(request('GET'))).json()).configured,false);
+assert.equal((await handler(request('POST',{token:'a',order:{}}))).status,503);
+Object.assign(env,{TURNSTILE_SITE_KEY:'mock-public',TURNSTILE_SECRET_KEY:'mock-secret',SUPABASE_URL:'https://fake.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock-server-only'});
+assert.equal((await handler(request('POST',{order:{}}))).status,400);assert.equal(calls.length,0);
+verdict={...verdict,hostname:'evil.invalid'};assert.equal((await handler(request('POST',{token:'token',order:{}}))).status,400);assert.equal(calls.length,1);
+verdict={...verdict,hostname:'nour-eldin11.github.io',action:'other'};assert.equal((await handler(request('POST',{token:'token',order:{}}))).status,400);
+verdict={...verdict,action:'thunder_checkout'};let r=await handler(request('POST',{token:'token',order:{p_key:'key',p_total:1,p_items:[]}}));assert.equal(r.status,200);const data=await r.json();assert.equal(data.total,125);assert.equal(data.phone,undefined);assert.equal(JSON.parse(calls.at(-1).options.body).p_total,undefined);
+assert.equal((await handler(request('POST',{token:'x',order:{p_address:'x'.repeat(40000)}}))).status,400);
+console.log('PASS: gateway fails closed, validates hostname/action, requires challenge, whitelists RPC, hides private data and caps payload (mock network)');})().catch(e=>{console.error(e);process.exitCode=1;});

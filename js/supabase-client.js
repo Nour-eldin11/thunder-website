@@ -14,11 +14,17 @@
     return rows;
   }
   async function rpc(name,payload,signal){
-    if(!['checkout_available','place_cod_order'].includes(name))throw Error('Unsupported RPC');
+    if(!['checkout_available'].includes(name))throw Error('Unsupported RPC');
     const response=await fetch(new URL('/rest/v1/rpc/'+name,URL_BASE),{method:'POST',headers:{apikey:KEY,Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(payload),signal,cache:'no-store'});
     const result=await response.json();
     if(!response.ok){const err=Error('Checkout request failed');err.code=result?.code;throw err;}
     return result;
   }
-  window.ThunderCatalogApi=Object.freeze({read,rpc});
+  async function gateway(method,payload,signal){
+    const response=await fetch(new URL('/functions/v1/thunder-checkout',URL_BASE),{method,headers:{apikey:KEY,Accept:'application/json',...(method==='POST'?{'Content-Type':'application/json'}:{})},...(method==='POST'?{body:JSON.stringify(payload)}:{}),signal,cache:'no-store'});
+    const result=await response.json();
+    if(!response.ok){const err=Error('Checkout gateway failed');err.code=result?.code;throw err;}
+    return result;
+  }
+  window.ThunderCatalogApi=Object.freeze({read,rpc,checkoutConfig:signal=>gateway('GET',null,signal),placeOrder:(order,token,signal)=>gateway('POST',{order,token},signal)});
 })();
