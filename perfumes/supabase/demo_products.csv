@@ -1,0 +1,6 @@
+product_code,name,description,category_slug,image_url,product_active,sku,size,price,stock_quantity,variant_active
+EH-DEMO-001,عطر تجريبي - عنبر,منتج وهمي للاختبار فقط,fragrance,,true,EH-DEMO-001-30,30ml,150,8,true
+EH-DEMO-001,عطر تجريبي - عنبر,منتج وهمي للاختبار فقط,fragrance,,true,EH-DEMO-001-50,50ml,230,12,true
+EH-DEMO-002,عطر تجريبي - مسك,منتج وهمي للاختبار فقط,fragrance,,true,EH-DEMO-002-50,50ml,200,0,true
+EH-DEMO-003,عود تجريبي,منتج وهمي للاختبار فقط,oud,,true,EH-DEMO-003-10,10ml,320,5,true
+EH-DEMO-004,عناية تجريبية,منتج وهمي للاختبار فقط,care,,true,EH-DEMO-004-100,100ml,110,7,true

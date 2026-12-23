@@ -1,3 +1,11 @@
-# Elite House store
-
-Original perfume design retained. Storefront and admin share an explicit public-only configuration in `js/store-config.js`; left blank until the database choice is confirmed. No production checkout should be enabled before the configured project, RLS, catalog, shipping and anti-abuse protection are verified. Cart and admin session storage are isolated by brand. The CSV import limit remains 1000 variant rows per file; larger catalogs can be uploaded in separate batches. Backend schema and edge function are inherited from the Stage 8 branch, not automatically deployed to a new project.
+# Elite House store deployment checklist
+- Preserve the original perfume design and keep THUNDER and ORBIT untouched.
+- Provision a dedicated Supabase project under an authorized account with an available free slot. Do not automatically purchase a paid plan or pause existing projects.
+- Apply the existing shared SQL migrations in chronological order, then run `perfumes/supabase/elite_setup.sql` once on the empty new project. The latter adapts the seed categories and order number prefix, and keeps checkout disabled.
+- Create a dedicated owner via Supabase Auth, link the user's ID to admin_profiles, enroll MFA. Do not share credentials in source or chat.
+- Deploy the existing checkout gateway on this project. Configure allowed production origin explicitly and Turnstile separately. Leave the checkout gate closed until shipping, anti-abuse checks and production readiness are verified.
+- Configure `perfumes/js/store-config.js` with only the new project's public URL and publishable key. Never use a service-role or secret key.
+- Run shared database tests on the new project, then `perfumes/supabase/test_catalog_2000.sql` (two 1000-row CSV imports; transaction rolls back). Record measured times, verify RLS and advisors. This is not a concurrent HTTP load test.
+- Use `perfumes/supabase/demo_products.csv` for small manual UI tests. Rows are fictional, clearly labeled, with no customer data. Archive demo products before launch.
+- Publish a separate test storefront with a commercial-compatible static hosting service (e.g. Cloudflare Pages); no real orders until launch. Keep repo and migrations separate from production configuration.
+- User approves actual inventory, prices, images, shipping rates and domain before opening checkout.
